@@ -77,6 +77,13 @@ Without argument, `og_image()` returns the image of the site: its title, its `de
 
 The author is the `author` of the page, otherwise the one of the site (a name, or a map with a `name` key).
 
+The author can also be given as the `author` of the second argument, which overrides the one of the page: for example when the front matter of the page only holds the identifier of an author, whose name is in the [data](https://cecil.app/documentation/data/) of the site. Set it to `false` to hide the author.
+
+```twig
+{% set author = site.data.authors[page.author|default]|default %}
+{{ include('partials/metatags.html.twig', {page, site, image: og_image(page, {author: author}) }, with_context = false) }}
+```
+
 The description of a section is the `description` in the front matter of its `index.md`, otherwise the one of the site. The image of a section gets the style of the section, and is generated only if the section is in the [`sections`](#sections) (otherwise it gets the image of the site).
 
 As the function returns an asset, the image can also be displayed in a page:
