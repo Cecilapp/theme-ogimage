@@ -60,8 +60,11 @@ class Extension extends AbstractExtension
      * Returns null if there is nothing to generate: the page (or the site) has its own image,
      * the generation is disabled (`ogimage.enabled`, or `ogimage: false` in the front matter),
      * or the image can't be generated (GD with FreeType is required).
+     *
+     * @param array<string, mixed> $texts texts of the image of a page which override those of the page:
+     *                                    `author` (a name, a map with a `name` key, or false to hide it)
      */
-    public function ogImage(?Page $page = null): ?Asset
+    public function ogImage(?Page $page = null, array $texts = []): ?Asset
     {
         $config = $this->builder->getConfig();
         $language = $page?->getVariable('language') ?? $config->getLanguageDefault();
@@ -124,7 +127,7 @@ class Extension extends AbstractExtension
                 $siteTitle = '';
             }
             $title = (string) $page->getVariable('title');
-            $author = $page->getVariable('author') ?? $config->get('author', $language);
+            $author = \array_key_exists('author', $texts) ? $texts['author'] : ($page->getVariable('author') ?? $config->get('author', $language));
             $author = \is_array($author) ? (string) ($author['name'] ?? '') : (string) $author;
             $by = trim((string) ($options['by'] ?? ''));
             $footer = $author !== '' ? [$by !== '' ? "$by " : '', $author, $siteTitle] : ['', '', $siteTitle];
